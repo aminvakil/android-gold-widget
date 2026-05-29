@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.1.0"
+
+      # The debug signing config in app/build.gradle.kts expects a decoded
+      # debug.keystore next to the project root. Recreate it from the committed
+      # base64 copy so the build is self-contained (no GitHub secrets needed).
+      - name: Decode debug keystore
+        run: base64 -d debug.keystore.base64 > debug.keystore
+
+      # ABI splits in app/build.gradle.kts produce three APKs:
+      #   app-armeabi-v7a-debug.apk (arm7)
+      #   app-arm64-v8a-debug.apk   (armv8)
+      #   app-universal-debug.apk   (universal)
+      - name: Build APKs
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload arm7 (armeabi-v7a) APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-armeabi-v7a
+          path: app/build/outputs/apk/debug/*armeabi-v7a*.apk
+          if-no-files-found: error
+
+      - name: Upload armv8 (arm64-v8a) APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-arm64-v8a
+          path: app/build/outputs/apk/debug/*arm64-v8a*.apk
+          if-no-files-found: error
+
+      - name: Upload universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-universal
+          path: app/build/outputs/apk/debug/*universal*.apk
+          if-no-files-found: error
