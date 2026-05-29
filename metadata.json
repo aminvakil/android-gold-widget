@@ -1,0 +1,6 @@
+{
+  "name": "قیمت لحظه‌ای طلا",
+  "description": "برنامه و ویجت نمایش لحظه‌ای قیمت طلا با تم لوکس مشکی و طلایی و سیستم هشدار تغییرات ناگهانی قیمت",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
