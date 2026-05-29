@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_gold_icon"
+        android:drawable="@drawable/gold_tracker_logo_1780060018952"
         android:gravity="center" />
 </layer-list>

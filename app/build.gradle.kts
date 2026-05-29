@@ -126,33 +126,30 @@ dependencies {
 }
 
 // Font downloading task is available and can be run manually if needed
+val fontDir = project.projectDir.resolve("src/main/res/font")
 tasks.register("downloadFonts") {
+    val targetDir = fontDir
     doLast {
-        val fontDir = project.layout.projectDirectory.dir("src/main/res/font").asFile
-        if (!fontDir.exists()) fontDir.mkdirs()
+        if (!targetDir.exists()) targetDir.mkdirs()
         
         val fonts = mapOf(
-            "vazirmatn_regular.ttf" to "https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-Regular.ttf",
-            "vazirmatn_bold.ttf" to "https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-Bold.ttf",
-            "vazirmatn_medium.ttf" to "https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-Medium.ttf"
+            "vazirmatn_regular.ttf" to "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf",
+            "vazirmatn_bold.ttf" to "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf",
+            "vazirmatn_medium.ttf" to "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Medium.ttf"
         )
         
         fonts.forEach { (name, urlStr) ->
-            val destFile = File(fontDir, name)
-            if (!destFile.exists()) {
-                println("Downloading font: $name from $urlStr ...")
-                try {
-                    URI(urlStr).toURL().openStream().use { input ->
-                        destFile.outputStream().use { output ->
-                            input.copyTo(output)
-                        }
+            val destFile = File(targetDir, name)
+            println("Downloading font: $name from $urlStr ...")
+            try {
+                URI(urlStr).toURL().openStream().use { input ->
+                    destFile.outputStream().use { output ->
+                        input.copyTo(output)
                     }
-                    println("Successfully downloaded and saved $name")
-                } catch (e: Exception) {
-                    System.err.println("Failed to download font $name: ${e.message}")
                 }
-            } else {
-                println("Font $name already exists locally. Skipping download.")
+                println("Successfully downloaded and saved $name")
+            } catch (e: Exception) {
+                System.err.println("Failed to download font $name: ${e.message}")
             }
         }
     }
